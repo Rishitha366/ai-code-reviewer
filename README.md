@@ -23,8 +23,25 @@ In `test2.py`, the fix for `last()` was right but the explanation was wrong: it 
 
 These are single runs on very small files, so they are only a first check.
 
+## Test run with 10 cases
+
+Run `python evaluate.py` to repeat it. The model's answers are in `results.md`. Scored by hand.
+
+- Bugs found: 7 of 8
+- Score: 6 / 8 (half marks where the answer had a serious error)
+- False alarms on correct code: 1 of 2
+
+What went wrong:
+
+- List changed while looping: claimed a `RuntimeError`, but items are silently skipped
+- Hardcoded password: the suggested hash does not match the password, so login always fails
+- Missing return: missed the crash and said the code prints 17
+
+These are single runs on small examples, so treat the numbers as a first check.
+
 ## Next steps
 
+- Check answers with Pylint
 - Test on 30+ planted bugs and some correct code
 - Review GitHub pull requests automatically
 - Track each student's repeated mistakes
