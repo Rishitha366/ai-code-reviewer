@@ -55,12 +55,12 @@ print(square(4) + 1)
 ]
 
 if __name__ == "__main__":
-    with open("results.md", "w", encoding="utf-8") as out:
+    with open("results_run.md", "w", encoding="utf-8") as out:
         out.write(f"# Results ({MODEL})\n")
         for number, (name, has_bug, code) in enumerate(CASES, 1):
             print(f"Testing {number}/{len(CASES)}: {name}")
             expected = "has a bug" if has_bug else "no bug"
             out.write(f"\n## {number}. {name} (expected: {expected})\n\n")
-            out.write(review(code) + "\n")
+            out.write(review(code, run=True) + "\n")
             out.flush()
-    print("Done! Open results.md")
+    print("Done! Open results_run.md")
