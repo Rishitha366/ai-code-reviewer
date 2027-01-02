@@ -1,5 +1,7 @@
 # AI Code Reviewer for Students
 
+**Demo video:** https://youtu.be/sqIT5_YRNOQ
+
 A small tool that reviews a Python file using a local AI model. It explains each problem, gives a hint, and then suggests a fix. The code never leaves your computer.
 
 ## Setup
