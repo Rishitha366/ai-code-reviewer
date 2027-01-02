@@ -53,10 +53,19 @@ Same 10 cases, one run each (answers in `results_run.md`):
 
 Only two cases print anything when run, so changes in the other eight are variation between runs. The second run also gave unsafe advice: its `eval` fix still ran `eval`, and it suggested accepting any password.
 
+## Reviewing pull requests
+
+    python review_pr.py 1          # print a review of pull request 1
+    python review_pr.py 1 --post   # also post it as a comment
+
+Posting needs a fine-grained GitHub token for this repository with "Pull requests: Read and write". The script reads it from `GITHUB_TOKEN` or asks for it. Never commit the token. Pull request code is reviewed but never executed. The repository name is set in `REPO` inside `review_pr.py`.
+
+Tried on pull request #1 (one planted bug): it found the wrong index and posted the comment.
+
 ## Next steps
 
 - Repeat each test 3 times and average the scores
 - Reduce false alarms on correct code
 - Test on 30+ planted bugs and some correct code
-- Review GitHub pull requests automatically
+- Run the pull request review automatically when a pull request is opened
 - Track each student's repeated mistakes

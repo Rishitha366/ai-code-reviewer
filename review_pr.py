@@ -1,8 +1,11 @@
 """Review the Python changes in a GitHub pull request.
 
-Usage: python review_pr.py 1     (1 is the pull request number)
+Usage: python review_pr.py 1          print the review
+       python review_pr.py 1 --post   also post it as a comment on the pull request
 """
+import getpass
 import json
+import os
 import sys
 import urllib.request
 
@@ -23,14 +26,40 @@ def changed_python_files(number):
     ]
 
 
+def post_comment(number, text, token):
+    """Add the text as a comment on the pull request and return its web link."""
+    request = urllib.request.Request(
+        f"https://api.github.com/repos/{REPO}/issues/{number}/comments",
+        data=json.dumps({"body": text}).encode(),
+        headers={
+            "Authorization": f"Bearer {token}",
+            "Accept": "application/vnd.github+json",
+        },
+    )
+    with urllib.request.urlopen(request) as response:
+        return json.load(response)["html_url"]
+
+
 if __name__ == "__main__":
-    if len(sys.argv) != 2 or not sys.argv[1].isdigit():
-        sys.exit("Usage: python review_pr.py PR_NUMBER")
-    files = changed_python_files(sys.argv[1])
+    args = [a for a in sys.argv[1:] if a != "--post"]
+    if len(args) != 1 or not args[0].isdigit():
+        sys.exit("Usage: python review_pr.py PR_NUMBER [--post]")
+    number = args[0]
+    files = changed_python_files(number)
     if not files:
-        print("No Python changes found.")
+        sys.exit("No Python changes found.")
+
+    reviews = []
     for name, patch in files:
-        print(f"\n=== {name} ===")
         note = "These are changes from a pull request. Lines starting with + are new.\n"
         # Never use run=True here: pull request code may not be safe to run.
-        print(review(note + patch))
+        answer = review(note + patch)
+        print(f"\n=== {name} ===\n{answer}")
+        reviews.append(f"## `{name}`\n\n{answer}")
+
+    if "--post" in sys.argv:
+        # The token is typed in hidden and is never saved to a file.
+        token = os.environ.get("GITHUB_TOKEN") or getpass.getpass("GitHub token: ")
+        header = "**Automated AI review. It can be wrong, so check before applying.**\n\n"
+        link = post_comment(number, header + "\n\n".join(reviews), token.strip())
+        print("\nComment posted:", link)
